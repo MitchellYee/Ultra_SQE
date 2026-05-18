@@ -1,0 +1,60 @@
+output_dir: /data/YCC/ULTRA_SQE/output/NELL
+
+dataset:
+  class: LogicalQueryDataset
+  path: /data/YCC/SQE_data/NELL-betae
+  root: /data/YCC/SQE_data/NELL-betae
+  train_file: null
+  valid_file: null  
+  test_file: null
+  test_files_pattern: "/data/YCC/SQE_data/NELL-betae/test/*test*queries*.json"
+
+model:
+  class: UltraQuery
+  model: 
+    class: Ultra
+    relation_model:
+      class: RelNBFNet
+      input_dim: 64
+      hidden_dims: [64, 64, 64, 64, 64, 64]
+      message_func: distmult
+      aggregate_func: sum
+      short_cut: yes
+      layer_norm: yes
+    entity_model:
+      class: QueryNBFNet
+      input_dim: 64
+      hidden_dims: [64, 64, 64, 64, 64, 64]
+      message_func: distmult
+      aggregate_func: sum
+      short_cut: yes
+      layer_norm: yes
+  logic: product
+  dropout_ratio: 0.25
+  threshold: {{ threshold }}
+  more_dropout: 0.0
+
+task:
+  name: TransductiveInference
+  strict_negative: yes
+  adversarial_temperature: 0.2
+  sample_weight: no
+  metric: [mrr, hits@1, hits@3, hits@10]
+
+optimizer:
+  class: Adam
+  lr: 5.0e-4
+
+train:
+  gpus: {{ gpus }}
+  batch_size: {{ batch_size }}  
+  num_epoch: 0
+  batch_per_epoch: null
+  log_interval: 100
+  fast_test: 1000
+                 
+ultra_ckpt: null
+ultraquery_ckpt: /data/YCC/ULTRA_SQE/ckpts/ultraquery.pth
+
+# 命令如下：
+# python /data/YCC/ULTRA_SQE/script/run_query_many.py -c /data/YCC/ULTRA_SQE/config/58_test_NELL.yaml --gpus [1] --batch_size 1   --threshold 0.0
