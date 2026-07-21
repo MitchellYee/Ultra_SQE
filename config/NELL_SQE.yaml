@@ -1,9 +1,9 @@
-output_dir: ~/git/ULTRA/output
+output_dir: output
 
 dataset:
   class: LogicalQueryDataset
   name: NELL-betae
-  path: /data/YCC/ULTRA/SQE_data/NELL
+  path: ../data/NELL-betae
 
 model:
   class: UltraQuery

@@ -1,9 +1,29 @@
-# Python cache
+# Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
 
-# Large data & model files
+# Environments and editors
+.venv/
+venv/
+.idea/
+.vscode/
+
+# Data, checkpoints, compiled extensions, and output
 data/
+SQE_data/
 ckpts/
 output/
+results/
+*.pth
+*.pt
+*.ckpt
+*.so
+*.pyd
+working_dir.tmp
+
+# OS files
+.DS_Store
+Thumbs.db

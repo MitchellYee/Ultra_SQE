@@ -1,13 +1,13 @@
-output_dir: /data/YCC/ULTRA_SQE/output/NELL
+output_dir: output/NELL
 
 dataset:
   class: LogicalQueryDataset
-  path: /data/YCC/SQE_data/NELL-betae
-  root: /data/YCC/SQE_data/NELL-betae
+  path: ../data/NELL-betae
+  root: ../data/NELL-betae/raw
   train_file: null
   valid_file: null  
   test_file: null
-  test_files_pattern: "/data/YCC/SQE_data/NELL-betae/test/*test*queries*.json"
+  test_files_pattern: "test/*test*queries*.json"
 
 model:
   class: UltraQuery
@@ -54,7 +54,4 @@ train:
   fast_test: 1000
                  
 ultra_ckpt: null
-ultraquery_ckpt: /data/YCC/ULTRA_SQE/ckpts/ultraquery.pth
-
-# 命令如下：
-# python /data/YCC/ULTRA_SQE/script/run_query_many.py -c /data/YCC/ULTRA_SQE/config/58_test_NELL.yaml --gpus [1] --batch_size 1   --threshold 0.0
+ultraquery_ckpt: ckpts/ultraquery.pth

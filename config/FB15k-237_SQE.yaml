@@ -1,9 +1,9 @@
-output_dir: ~/git/ULTRA/output
+output_dir: output
 
 dataset:
   class: LogicalQueryDataset
   name: FB15k-237-betae
-  path: SQE_data/FB15k-237
+  path: ../data/FB15k-237-betae
 
 
 model:

@@ -1,9 +1,9 @@
-output_dir: /data/YCC/ULTRA_SQE/output
+output_dir: output
 
 dataset:
   class: LogicalQueryDataset
   name: FB15k-betae
-  path: /data/YCC/ULTRA/SQE_data/FB15k
+  path: ../data/FB15k-betae
 
 
 model:

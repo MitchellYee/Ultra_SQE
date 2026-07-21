@@ -59,12 +59,12 @@ def predict_and_target(model, graph, batch):
 
 def get_dataset_type_from_filename(filename):
     """根据文件名判断数据集类型"""
-    basename = os.path.basename(filename)
-    if "FB15k-237" in basename:
+    basename = os.path.basename(filename).lower()
+    if "fb15k-237" in basename:
         return "FB15k-237-betae"
-    elif "FB15k" in basename and "237" not in basename:
+    elif "fb15k" in basename and "237" not in basename:
         return "FB15k-betae"
-    elif "NELL" in basename:
+    elif "nell" in basename:
         return "NELL-betae"
     else:
         return "unknown"
@@ -100,11 +100,36 @@ def resolve_dataset_paths(cfg, config_file):
         if not os.path.isabs(dataset_root):
             dataset_root = os.path.abspath(os.path.join(config_dir, dataset_root))
     else:
-        dataset_root = os.path.join(dataset_path, "raw")
+        raw_dir = os.path.join(dataset_path, "raw")
+        dataset_root = raw_dir if os.path.isdir(raw_dir) else dataset_path
 
     cfg.dataset.path = dataset_path
     cfg.dataset.root = dataset_root
     return cfg
+
+
+def resolve_runtime_paths(cfg, config_file):
+    """Resolve paths before the experiment changes the working directory."""
+    cfg = resolve_dataset_paths(cfg, config_file)
+    config_dir = os.path.dirname(os.path.abspath(config_file))
+    project_root = os.path.dirname(config_dir)
+
+    output_dir = os.path.expanduser(cfg.output_dir)
+    if not os.path.isabs(output_dir):
+        output_dir = os.path.join(project_root, output_dir)
+    cfg.output_dir = os.path.abspath(output_dir)
+
+    for key in ("ultra_ckpt", "ultraquery_ckpt"):
+        checkpoint = cfg.get(key)
+        if checkpoint is None or checkpoint == "null":
+            continue
+        checkpoint = os.path.expanduser(checkpoint)
+        if not os.path.isabs(checkpoint):
+            checkpoint = os.path.abspath(checkpoint)
+        cfg[key] = checkpoint
+
+    return cfg
+
 
 def get_files_from_split(cfg, split):
     """自动根据 split 获取标准命名的查询文件列表。"""
@@ -114,18 +139,24 @@ def get_files_from_split(cfg, split):
             if not os.path.isabs(pattern):
                 pattern = os.path.join(cfg.dataset.path, pattern)
             return sorted(glob.glob(pattern))
-        split_dir = os.path.join(cfg.dataset.path, "test")
-        pattern = os.path.join(split_dir, "*_test_queries_*.json")
-        return sorted(glob.glob(pattern))
+        patterns = [
+            os.path.join(cfg.dataset.path, "test", "*_test*_queries_*.json"),
+            os.path.join(cfg.dataset.path, "*_test*_queries_*.json"),
+        ]
     elif split == "train":
-        split_dir = os.path.join(cfg.dataset.path, "train")
-        pattern = os.path.join(split_dir, "*_train_queries_*.json")
-        return sorted(glob.glob(pattern))
+        patterns = [
+            os.path.join(cfg.dataset.path, "train", "*_train*_queries_*.json"),
+            os.path.join(cfg.dataset.path, "*_train*_queries_*.json"),
+        ]
     elif split == "valid":
-        split_dir = os.path.join(cfg.dataset.path, "valid")
-        pattern = os.path.join(split_dir, "*_valid_queries_*.json")
-        return sorted(glob.glob(pattern))
-    return []
+        patterns = [
+            os.path.join(cfg.dataset.path, "valid", "*_valid*_queries_*.json"),
+            os.path.join(cfg.dataset.path, "*_valid*_queries_*.json"),
+        ]
+    else:
+        return []
+
+    return sorted({path for pattern in patterns for path in glob.glob(pattern)})
 
 def test_multiple_files(cfg, model, device, logger):
     """测试多个文件，按数据集类型分组处理"""
@@ -398,7 +429,7 @@ if __name__ == "__main__":
     
     args, vars = util.parse_args()
     cfg = util.load_config(args.config, context=vars)
-    cfg = resolve_dataset_paths(cfg, args.config)
+    cfg = resolve_runtime_paths(cfg, args.config)
     working_dir = util.create_working_directory(cfg)
 
     torch.manual_seed(args.seed + util.get_rank())
